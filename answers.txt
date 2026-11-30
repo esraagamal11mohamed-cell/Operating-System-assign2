@@ -1,0 +1,38 @@
+Assignment 2 - Operating Systems
+
+1. Lab 5 Code Examples and What They Do :
+
+Exercise 1: Using fork() in C (process_creation.c)
+This program creates a new process using the fork() system call. When fork() runs, the OS makes a copy of the current process (the parent) and creates a child process. Both processes continue running from the line after fork().
+- If fork() returns 0, we are inside the child process, so it prints the child's PID using getpid().
+- If fork() returns a number greater than 0, we are inside the parent process, so it prints the parent's PID.
+- If fork() returns -1 (less than 0), creating the process failed.
+
+Exercises 2, 3, and 4 (Process Commands in Terminal):
+- `sleep 300 &` runs the sleep command in the background so we can still use the terminal, and `jobs` shows the background jobs running.
+- `ps aux | grep sleep` helps us find the PID of the sleep process. Then `kill <PID>` stops it, and `ps aux | grep sleep` checks that it is gone.
+- `kill -STOP <PID>` pauses the process, and `kill -CONT <PID>` resumes it again.
+
+Exercise 5: Role of the Linker (file1.c and file2.c)
+Here we split the program into two C files:
+- `file1.c` has the actual code for the `hello()` function, which prints "Hello from file1!".
+- `file2.c` only declares `void hello();` at the top and calls `hello()` inside `main()`.
+When we compile both files together with `gcc file1.c file2.c -o output_program`, the linker connects the `hello()` call in `file2.c` to its definition in `file1.c` and makes one working program. If we change one file and recompile, the linker updates the final executable with the new code.
+
+Exercise 6: Role of the Loader (simple_program.c)
+This is a basic C program that just prints "This is a simple program." using `printf()`. When we run `ldd simple_program`, it shows the shared libraries that the program needs at runtime (like `libc.so.6` for `printf` and `ld-linux-x86-64.so.2` which loads them). Instead of copying the whole C library into our executable, the OS loads these shared libraries when the program runs.
+
+
+2. What is the job of the Linker?
+The linker's job is to take the object files (.o) created by the compiler and combine them into one executable file.
+Mainly it does two things:
+- It connects functions and variables across different files (for example, linking the `hello()` call in `file2.c` to the function in `file1.c`, or linking `printf()` to the C library).
+- It puts all the code and data sections together and assigns the memory addresses they need so the executable is ready to run.
+
+
+3. What is the job of the Loader?
+The loader is part of the operating system that loads the executable file from the hard drive into main memory (RAM) so the CPU can run it.
+When you run a program, the loader:
+- Reads the executable file and sets up memory for the program (code, data, stack, and heap).
+- Loads any shared libraries the program depends on (like `libc.so.6`).
+- Jumps to the starting point of the program (`main()`) so it starts executing.
